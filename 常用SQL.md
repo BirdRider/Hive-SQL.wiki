@@ -32,6 +32,7 @@ set hive.support.concurrency=false;
 ```
 
 ## hive建表语句
+```sql
 CREATE [EXTERNAL] TABLE [IF NOT EXISTS] table_name  
 [(col_name data_type [DEFAULT value] [COMMENT col_comment], ...)]  
 [COMMENT table_comment]  
@@ -42,6 +43,7 @@ CREATE [EXTERNAL] TABLE [IF NOT EXISTS] table_name
 [LOCATION OSSLocation]; -- 仅限外部表 
 [LIFECYCLE days]  
 [AS select_statement]
+```
 
 ## 从现有表创建相同表结构的新表
  CREATE TABLE [IF NOT EXISTS] table_name LIKE existing_table_name
@@ -163,9 +165,11 @@ to_json(
 ```
 
 ## udf 加载
+```sql
 add jar viewfs://hadoop-lt-cluster/home/dp/data/udf/online/kuaishou-ads-udf-1.0-SNAPSHOT.jar;
 create temporary function suv_bin as 'com.kuaishou.dp.bitmap.UvBinaryUDAF';
 create temporary function suv as 'com.kuaishou.dp.bitmap.UvUDAF';
+```
 
 ## spark 语法特殊，存疑
 over 后面一定要有 order by 
