@@ -1,27 +1,35 @@
 ## 增加新字段
-`
+``` sql
 alter table dw.ad_table add columns (model_deep bigint comment "计算平均深度出价分子", is_model bigint comment "计算平均客户出价分母") CASCADE;
-`
+```
 
-## 修改字段名称, 字段类型， 字段备注
+## 修改字段名称, 字段类型, 字段备注
+``` sql
 alter table ks_ad_dw.audit_dwd_audit_process_df change column audit_result  audit_result  bigint comment "审核结果：0 待审核，1 审核成功，2 审核拒绝" CASCADE;
+```
 
 ## 修改字段的高级类型， 慎用
+``` sql
 set hive.metastore.disallow.incompatible.col.type.changes=false;  
 unlock table ks_ad_dw.simplified_ad_log_report_hi;  
 alter table ks_ad_dw.simplified_ad_log_report_hi change column event_pay_net_service_novel  event_pay_net_service_novel  bigint comment "当日回传且归因成功的微信公众号内付费数" CASCADE;
+```
 
 ## 显示的表级别和分区级别和 EXTENDED 解析那个表占用锁
+``` sql
 SHOW LOCKS <TABLE_NAME>;  
 SHOW LOCKS <TABLE_NAME> EXTENDED;  
 SHOW LOCKS <TABLE_NAME> PARTITION (<PARTITION_DESC>);  
 SHOW LOCKS <TABLE_NAME> PARTITION (<PARTITION_DESC>) EXTENDED;
+```
 
-## 解除hive表锁
+## hive表锁机制
+``` sql
+-- 解除锁
 unlock table ks_ad_dw.audit_dwd_audit_process_df partition(p_date='20201025');
-
-## 关闭锁机制
+-- 关闭锁机制
 set hive.support.concurrency=false;
+```
 
 ## hive建表语句
 CREATE [EXTERNAL] TABLE [IF NOT EXISTS] table_name  
@@ -45,6 +53,7 @@ CREATE [EXTERNAL] TABLE [IF NOT EXISTS] table_name
  ALTER TABLE table_name SET lifecycle days;
 
 ## 锁定hive表 和 分区
+```sql
 lock table ks_ad_dw.ad_app_dsp_visitor_potrait_analysis_di partition(p_date='{{ ds_nodash-1 }}') exclusive;  
 lock table ks_ad_dw.ad_app_dsp_visitor_potrait_analysis_di partition(p_date='{{ ds_nodash-1 }}') shared;  
 -- exclusive 独占锁，一般在写入时  
@@ -52,8 +61,10 @@ lock table ks_ad_dw.ad_app_dsp_visitor_potrait_analysis_di partition(p_date='{{ 
 hive.lock.numretries -- 重试次数  
 hive.lock.sleep.between.retries -- 重试时sleep时间  
 -- hive 默认重试时间是60s, 高并发场景下，可以减少这个数值来提高job效率  
+```
 
 ## hive 的groupby和orderby 采用位置序号代表字段名
+```sql
 set hive.groupby.orderby.position.alias = true;  
 select  
       p_date,  
@@ -74,12 +85,15 @@ select
 from ks_ad_dw.ad_dim_account_info_df  
 where p_date = '{{ds_nodash}}'  
 group by p_date, account_id, product_name, first_industry_name, second_industry_name  
+```
 
-## 增加新分区
+## hive表分区操作
+```sql
+-- 增加新分区
 ALTER TABLE day_table ADD PARTITION (dt='2008-08-08', hour='08') location '/path/pv1.txt' PARTITION (dt='2008-08-08', hour='09') location '/path/pv2.txt';
-
-## 删除分区
+-- 删除分区
 ALTER TABLE shphonefeature DROP IF EXISTS PARTITION(year = 2015, month = 10, day = 1);
+```
 
 ## 删除hive表中数据
 truncate table table_name;
@@ -94,9 +108,11 @@ max(named_struct)
 
 
 ## analyze命令会统计表的行数、表的数据文件数、表占用的字节大小、列信息、TOP K统计信息等，进而优化查询、加快速度
+```sql
 ANALYZE TABLE [db_name.]tablename [PARTITION(partcol1[=val1], partcol2[=val2], ...)] COMPUTE STATISTICS;
 
 ANALYZE TABLE [db_name.]tablename [PARTITION(partcol1[=val1], partcol2[=val2], ...)] COMPUTE STATISTICS FOR COLUMNS [column1] [,column2] [,column3] [,column4] ... [,columnn];
+```
 
 ## null 特殊处理
 null false true ,sql 中存在着三种状态
@@ -114,7 +130,6 @@ MapReduce引擎
 进入hive命令行后： set mapreduce.job.queuename=队列名
 在启动hive时指定    --hiveconf mapreduce.job.queuename=队列名
 
-
 ## 查看表的属性
 show tblproperties yourTableName
 
@@ -126,6 +141,7 @@ get_json_object
 json_tuple
 
 ## json 解析包 brickhouse
+```sql
 json_split('[1, 2, 3, 4]')  
 json_map(' { "key1":1.1, "key2":34.5, "key3":6.7 }', 'string,double')  
 from_json(' { "key1":[0,1,2], "key2":[3,4,5,6], "key3":[7,8,9] } ', 'map<string,array<int>>')  
@@ -144,6 +160,7 @@ to_json(
                    "another_array", array( 4,5,6), 
                    "random_map", map("a",2.3,"b",5.6) ), true)
 -- {"camelCase":1,"bigDouble":9999.99,"theReallyCoolValue":"a string val","anotherArray":[4,5,6],"randomMap":{"b":5.6,"a":2.3}}
+```
 
 ## udf 加载
 add jar viewfs://hadoop-lt-cluster/home/dp/data/udf/online/kuaishou-ads-udf-1.0-SNAPSHOT.jar;
@@ -154,7 +171,7 @@ create temporary function suv as 'com.kuaishou.dp.bitmap.UvUDAF';
 over 后面一定要有 order by 
 
 ## 创建临时函数
-
+```sql
 create temporary macro params_to_json(params string)
     case --when substring(params,0,1)='{' and substring(params,length(params),1)='}' then params
          when params like '{\\045}' then params
@@ -165,6 +182,7 @@ create temporary macro params_to_json(params string)
                  end
          else params
         end;
+```
 
 ## grouping_id 的生成规则
 spark: 距离group by最近的字段在低位，且维度存在置 0，不存在置 1  
@@ -185,6 +203,7 @@ date_format 转化为周时，按照周日为一周的第一天
 default.getCubeGroupName(grouping__id,'gender,age_range,platform,paid_tag,is_first_send_gift,product,live_user_pay_role')  as grouping__name,
 
 ## ks spark失败后不会智能采取mr执行
+```sql
 set hive.smart.router.failback.enable=false;  
 
 set spark.stage.maxConsecutiveAttempts=10;  
@@ -231,7 +250,8 @@ set spark.hadoop.parquet.block.size=16777216;
 set spark.sql.statistics.fallBackToHdfs=true;  
 长且窄的表  
 set spark.sql.statistics.fallBackToHdfs=true;  
-set spark.sql.autoBroadcastJoinThreshold=50000000;  
+set spark.sql.autoBroadcastJoinThreshold=50000000; 
+``` 
 
 
     
