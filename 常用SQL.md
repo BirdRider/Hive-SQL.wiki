@@ -1,5 +1,7 @@
 ## 增加新字段
-alter table ks_ad_dw_dev.ad_app_feed_flow_effect_starbox_1d add columns (model_deep_conversion_bid bigint comment "计算平均深度出价分子", is_model_bid_cpa_bid bigint comment "计算平均客户出价分母") CASCADE;
+`
+alter table dw.ad_table add columns (model_deep bigint comment "计算平均深度出价分子", is_model bigint comment "计算平均客户出价分母") CASCADE;
+`
 
 ## 修改字段名称, 字段类型， 字段备注
 alter table ks_ad_dw.audit_dwd_audit_process_df change column audit_result  audit_result  bigint comment "审核结果：0 待审核，1 审核成功，2 审核拒绝" CASCADE;
